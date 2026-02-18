@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Domino's Pizza – Veg Pizza</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 text-gray-900">
+
+<!-- ================= HEADER ================= -->
+<header class="bg-white border-b sticky top-0 z-40">
+  <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <a href="index.html" class="text-xl">←</a>
+      <h1 class="font-semibold text-lg">Domino's Pizza</h1>
+    </div>
+    <div class="w-9 h-9 border rounded-full flex items-center justify-center">
+      🔍
+    </div>
+  </div>
+
+  <!-- FILTER BAR -->
+  <div class="max-w-7xl mx-auto px-4 pb-3 flex gap-2 overflow-x-auto">
+    <button onclick="applyFilter('veg')"
+  class="px-3 py-1 border rounded text-sm">🟩 Veg Only</button>
+
+<button onclick="applyFilter('nonveg')"
+  class="px-3 py-1 border rounded text-sm">🟥 Non-Veg Only</button>
+
+<button onclick="applyFilter('all')"
+  class="px-3 py-1 border rounded text-sm">All</button>
+  </div>
+
+  <!-- CATEGORY BAR -->
+  <div class="border-t">
+    <div class="max-w-7xl mx-auto px-4 flex gap-6 overflow-x-auto text-sm font-medium">
+      <span class="py-3 border-b-2 border-red-600 text-red-600 whitespace-nowrap">
+        Veg Pizza
+      </span>
+      <span class="py-3 whitespace-nowrap">Non-Veg Pizza</span>
+      <span class="py-3 whitespace-nowrap">Cheese Volcano</span>
+      <span class="py-3 whitespace-nowrap">Pizza Mania</span>
+      <span class="py-3 whitespace-nowrap">Garlic Breads</span>
+      <span class="py-3 whitespace-nowrap">Beverages</span>
+    </div>
+  </div>
+</header>
+
+<!-- ================= TITLE ================= -->
+<div class="px-4 py-4">
+  <h2 class="text-xl font-semibold text-center text-gray-700">Veg Pizza</h2>
+</div>
+
+<!-- ================= GRID ================= -->
+<section
+  id="baveger-grid"
+  class="w-[70%] pl-0 md:pr-4 pb-24
+         grid grid-cols-1 md:grid-cols-2 gap-6">
+</section>
+
+<!-- FLOATING CART BUTTON -->
+<div class="fixed bottom-20 right-6 z-50">
+  <button id="open-cart-btn" class="bg-red-600 text-white px-4 py-3 rounded-full shadow-lg flex items-center gap-3">
+    <span id="cart-count" class="bg-white text-red-600 px-2 py-0.5 rounded-full font-bold">0</span>
+    <span>View Cart</span>
+  </button>
+</div>
+<script src="bavegers.js"></script>
+</body>
+</html>

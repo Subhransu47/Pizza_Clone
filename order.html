@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Order History</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100 text-gray-900">
+
+<!-- HEADER -->
+<header class="bg-white shadow p-4 sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto flex items-center gap-3">
+    <a href="index.html" class="text-xl">←</a>
+    <h1 class="text-lg font-semibold">My Orders</h1>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="max-w-5xl mx-auto p-6 space-y-6" id="orders-container">
+  <!-- Orders injected by JS -->
+</main>
+
+<script>
+const orders = JSON.parse(localStorage.getItem("order-history")) || [];
+const container = document.getElementById("orders-container");
+
+/* ---------------- EMPTY STATE ---------------- */
+if (orders.length === 0) {
+  container.innerHTML = `
+    <div class="bg-white p-8 rounded shadow text-center">
+      <p class="text-lg font-semibold mb-2">No orders yet 🍕</p>
+      <p class="text-gray-500 mb-4">Looks like you haven’t ordered anything.</p>
+      <a href="index.html" class="bg-red-600 text-white px-5 py-2 rounded">
+        Start Ordering
+      </a>
+    </div>
+  `;
+} else {
+  orders.reverse().forEach(order => {
+    container.insertAdjacentHTML("beforeend", `
+      <div class="bg-white rounded-lg shadow p-5 space-y-4">
+
+        <!-- ORDER HEADER -->
+        <div class="flex justify-between items-center">
+          <div>
+            <p class="font-semibold">Order ID: ${order.orderId}</p>
+            <p class="text-sm text-gray-500">${order.date}</p>
+          </div>
+          <span class="text-sm bg-green-100 text-green-700 px-3 py-1 rounded">
+            Delivered
+          </span>
+        </div>
+
+        <!-- ITEMS -->
+        <div class="border-t border-dashed pt-4 space-y-2">
+          ${order.items.map(item => `
+            <div class="flex justify-between text-sm">
+              <span>${item.name} × ${item.qty}</span>
+              <span>₹${item.qty * item.price}</span>
+            </div>
+          `).join("")}
+        </div>
+
+        <!-- TOTALS -->
+        <div class="border-t pt-3 text-sm space-y-1">
+          <div class="flex justify-between">
+            <span>Item Total</span>
+            <span>₹${order.itemTotal}</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Tax</span>
+            <span>₹${order.tax}</span>
+          </div>
+          <div class="flex justify-between font-semibold text-base">
+            <span>Grand Total</span>
+            <span>₹${order.grandTotal}</span>
+          </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="flex justify-between items-center pt-3">
+          <span class="text-sm text-gray-600">
+            Paid via ${order.paymentMode}
+          </span>
+          <button
+            onclick='reorder(${JSON.stringify(order.items)})'
+            class="bg-red-600 text-white px-4 py-2 rounded">
+            Reorder
+          </button>
+        </div>
+
+      </div>
+    `);
+  });
+}
+
+/* ---------------- REORDER ---------------- */
+function reorder(items) {
+  const cart = {};
+  items.forEach(i => {
+    cart[i.name] = { ...i };
+  });
+
+  localStorage.setItem("dominos-cart", JSON.stringify(cart));
+  window.location.href = "cart.html";
+}
+</script>
+
+</body>
+</html>

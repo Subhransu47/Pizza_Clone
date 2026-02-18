@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Add Address</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex justify-center items-center min-h-screen">
+
+  <div class="bg-white p-6 rounded-xl w-96 shadow">
+    <h2 class="text-xl font-bold mb-4">Add Delivery Address</h2>
+
+    <input id="addr-name" class="w-full border p-2 mb-3" placeholder="Full Name">
+    <input id="addr-phone" class="w-full border p-2 mb-3" placeholder="Phone Number">
+    <textarea id="addr-full" class="w-full border p-2 mb-3" placeholder="Full Address"></textarea>
+
+    <button onclick="saveAddress()"
+      class="w-full bg-red-600 text-white py-2 rounded">
+      Save Address
+    </button>
+  </div>
+
+<script>
+function saveAddress() {
+  const user = JSON.parse(localStorage.getItem("user"));
+
+  if (!user) {
+    alert("Please login first");
+    return;
+  }
+
+  const address = {
+    name: document.getElementById("addr-name").value,
+    phone: document.getElementById("addr-phone").value,
+    address: document.getElementById("addr-full").value
+  };
+
+  if (!address.name || !address.phone || !address.address) {
+    alert("Please fill all fields");
+    return;
+  }
+
+  // ✅ SAVE ADDRESS PER USER
+  localStorage.setItem(
+    `delivery-address-${user.phone}`,
+    JSON.stringify(address)
+  );
+
+  alert("Address saved successfully");
+  window.location.href = "cart.html"; // ✅ ALWAYS RETURNS
+}
+</script>
+
+</body>
+</html>

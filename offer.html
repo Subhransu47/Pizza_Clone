@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Coupons</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-gray-100">
+
+<!-- HEADER -->
+<header class="bg-white shadow p-4 flex items-center gap-3">
+  <a href="cart.html" class="text-xl">←</a>
+  <h1 class="font-semibold text-lg">Coupons</h1>
+</header>
+
+<!-- COUPON LIST -->
+<!-- COUPON LIST -->
+<!-- COUPON LIST -->
+<div class="max-w-4xl mx-auto p-4" id="coupon-list"></div>
+
+
+
+  <!-- COUPON CARD -->
+  <div class="bg-white rounded-lg shadow flex justify-between items-center p-4 mb-4 border">
+
+    <!-- <div class="flex gap-4 items-start">
+      <div class="border-2 border-dashed px-3 py-2 font-bold text-gray-700">
+        GET30
+      </div>
+
+      <div>
+        <p class="font-semibold text-gray-800">
+          Up to ₹30 off on orders of ₹199 or more
+        </p>
+        <p class="text-sm text-gray-500 mt-1">
+          Save up to ₹30 with this offer
+        </p>
+        <button onclick="toggleDetails(this)"
+          class="text-blue-600 text-sm mt-2">
+          More details ⌄
+        </button>
+
+        <div class="hidden text-sm text-gray-600 mt-2">
+          • Valid once per user<br>
+          • Not applicable with other offers<br>
+          • Taxes excluded
+        </div>
+      </div> -->
+    <!-- </div>
+
+    <button onclick="applyCoupon('GET30')"
+      class="bg-red-600 text-white px-6 py-2 rounded-lg font-semibold">
+      Apply
+    </button> -->
+
+  </div>
+
+</div>
+
+
+
+
+
+<script>
+    // ---------------- COUPON CONFIG ----------------//
+const coupons = {
+  GET30: {
+    title: "Up to ₹30 off on orders of ₹199 or more",
+    subtitle: "Save up to ₹30 with this offer",
+    minAmount: 199,
+    discount: 30,
+    details: [
+      "Valid once per user",
+      "Not applicable with other offers",
+      "Taxes excluded"
+    ]
+  },
+
+  GET50: {
+    title: "Flat ₹50 off on orders of ₹399 or more",
+    subtitle: "Instant savings on big orders",
+    minAmount: 399,
+    discount: 50,
+    details: [
+      "Valid once per day",
+      "Only on pizzas",
+      "Delivery charges excluded"
+    ]
+  },
+
+  PIZZA99: {
+    title: "₹99 off on orders of ₹599 or more",
+    subtitle: "Perfect for group orders",
+    minAmount: 599,
+    discount: 99,
+    details: [
+      "Applicable on all menu items",
+      "Max discount ₹99",
+      "Cannot be clubbed"
+    ]
+  }
+};
+
+// ---------------- RENDER COUPONS ----------------
+const list = document.getElementById("coupon-list");
+
+Object.entries(coupons).forEach(([code, c]) => {
+  list.innerHTML += `
+  <div class="bg-white rounded-lg shadow flex justify-between items-center p-4 mb-4 border">
+
+    <div class="flex gap-4 items-start">
+      <div class="border-2 border-dashed px-3 py-2 font-bold text-gray-700">
+        ${code}
+      </div>
+
+      <div>
+        <p class="font-semibold text-gray-800">${c.title}</p>
+        <p class="text-sm text-gray-500 mt-1">${c.subtitle}</p>
+
+        <button onclick="toggleDetails(this)"
+          class="text-blue-600 text-sm mt-2">
+          More details ⌄
+        </button>
+
+        <div class="hidden text-sm text-gray-600 mt-2">
+          ${c.details.map(d => `• ${d}`).join("<br>")}
+        </div>
+      </div>
+    </div>
+
+    <button onclick="applyCoupon('${code}')"
+      class="bg-red-600 text-white px-6 py-2 rounded-lg font-semibold">
+      Apply
+    </button>
+
+  </div>
+  `;
+});
+
+
+// ---------------- TOGGLE DETAILS ----------------
+function toggleDetails(btn) {
+  const details = btn.nextElementSibling;
+  details.classList.toggle("hidden");
+  btn.textContent = details.classList.contains("hidden")
+    ? "More details ⌄"
+    : "Less details ⌃";
+}
+
+// ---------------- APPLY COUPON ----------------
+function applyCoupon(code) {
+  const cart = JSON.parse(localStorage.getItem("dominos-cart")) || {};
+
+  const subtotal = Object.values(cart)
+    .reduce((s, i) => s + i.price * i.qty, 0);
+
+  if (!coupons[code]) {
+    alert("Invalid coupon");
+    return;
+  }
+
+  if (subtotal < coupons[code].minAmount) {
+    alert(`Minimum order ₹${coupons[code].minAmount} required`);
+    return;
+  }
+
+  localStorage.setItem("applied-coupon", JSON.stringify({
+  code,
+  discount: coupons[code].discount,
+  minAmount: coupons[code].minAmount,
+  expiresAt: Date.now() + 1000 * 60 * 60 * 24 // 24 hours
+}));
+
+
+  alert(`Coupon ${code} applied successfully!`);
+  window.location.href = "cart.html";
+}
+
+</script>
+</body>
+</html>

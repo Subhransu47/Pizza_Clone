@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Payment Options</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+
+<body class="bg-gray-100 text-gray-900">
+
+<!-- HEADER -->
+<header class="bg-white shadow p-4">
+  <div class="max-w-7xl mx-auto flex items-center gap-3">
+    <a href="cart.html" class="text-xl">←</a>
+    <h1 class="text-lg font-semibold">Payment Options</h1>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="max-w-7xl mx-auto grid grid-cols-12 gap-6 p-6">
+
+  <!-- LEFT PAYMENT OPTIONS -->
+  <div class="col-span-8 bg-white rounded shadow divide-y">
+
+    <label class="flex justify-between items-center p-5 cursor-pointer">
+      <div>
+        <p class="font-semibold">UPI Apps</p>
+        <p class="text-sm text-gray-500">Pay by any UPI App</p>
+      </div>
+      <input type="radio" name="payment" value="UPI">
+    </label>
+
+    <label class="flex justify-between items-center p-5 cursor-pointer">
+      <div>
+        <p class="font-semibold">Wallet</p>
+        <p class="text-sm text-gray-500">Mobikwik</p>
+      </div>
+      <input type="radio" name="payment" value="Wallet">
+    </label>
+
+    <label class="flex justify-between items-center p-5 cursor-pointer">
+      <div>
+        <p class="font-semibold">Credit Card</p>
+        <p class="text-sm text-gray-500">Add New Card</p>
+      </div>
+      <input type="radio" name="payment" value="Credit Card">
+    </label>
+
+    <label class="flex justify-between items-center p-5 cursor-pointer">
+      <div>
+        <p class="font-semibold">Debit Card</p>
+      </div>
+      <input type="radio" name="payment" value="Debit Card">
+    </label>
+
+    <label class="flex justify-between items-center p-5 cursor-pointer">
+      <div>
+        <p class="font-semibold">Gift Cards / e-Voucher</p>
+      </div>
+      <input type="radio" name="payment" value="Gift Card">
+    </label>
+
+  </div>
+
+  <!-- RIGHT SUMMARY -->
+  <aside class="col-span-4 space-y-4">
+
+    <div class="bg-white rounded shadow p-4">
+      <p class="text-sm text-gray-500">Deliver to</p>
+      <p id="address-text" class="font-semibold text-sm"></p>
+      <p class="text-xs text-gray-500">Delivery Now</p>
+    </div>
+
+    <div class="bg-white rounded shadow p-4">
+      <h3 class="font-semibold mb-3">Price Details</h3>
+
+      <div class="flex justify-between text-sm mb-2">
+        <span>Item(s) Total</span>
+        <span id="item-total">₹0</span>
+      </div>
+
+      <div class="flex justify-between text-sm mb-2">
+        <span>Taxes & Charges</span>
+        <span id="tax-total">₹0</span>
+      </div>
+
+      <div class="border-t pt-3 flex justify-between font-bold">
+        <span>Grand Total</span>
+        <span id="grand-total">₹0</span>
+      </div>
+    </div>
+
+  </aside>
+</div>
+
+<!-- PLACE ORDER BAR -->
+<div class="fixed bottom-0 left-0 right-0 bg-white border-t p-4">
+  <div class="max-w-7xl mx-auto flex justify-end">
+    <button
+      id="place-order"
+      disabled
+      class="bg-gray-400 text-white px-6 py-3 rounded cursor-not-allowed">
+      Place Order ₹<span id="btn-total">0</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  
+/* ---------------- DATA ---------------- */
+const cart = JSON.parse(localStorage.getItem("dominos-cart")) || {};
+const user = JSON.parse(localStorage.getItem("user"));
+const address = user
+  ? JSON.parse(localStorage.getItem(`delivery-address-${user.phone}`))
+  : null;
+  let selectedPayment = null; 
+const coupon = JSON.parse(localStorage.getItem("applied-coupon")); 
+
+
+if (!address) {
+  alert("Please add delivery address");
+  window.location.href = "cart.html";
+}
+
+
+
+/* ---------------- ADDRESS ---------------- */
+document.getElementById("address-text").textContent =
+  address.address || "No address selected";
+
+/* ---------------- TOTALS ---------------- */
+let itemTotal = 0;
+Object.values(cart).forEach(i => itemTotal += i.qty * i.price);
+
+const tax = Math.round(itemTotal * 0.12);
+const discount = coupon ? coupon.discount : 0;
+const grand = itemTotal + tax - discount;
+
+document.getElementById("item-total").textContent = `₹${itemTotal}`;
+document.getElementById("tax-total").textContent = `₹${tax}`;
+document.getElementById("grand-total").textContent = `₹${grand}`;
+document.getElementById("btn-total").textContent = grand;
+
+
+/* ---------------- ENABLE BUTTON ---------------- */
+document.querySelectorAll('input[name="payment"]').forEach(radio => {
+  radio.addEventListener("change", () => {
+    selectedPayment = radio.value;
+    const btn = document.getElementById("place-order");
+    btn.disabled = false;
+    btn.classList.remove("bg-gray-400","cursor-not-allowed");
+    btn.classList.add("bg-red-600");
+  });
+});
+
+/* ---------------- PLACE ORDER ---------------- */
+document.getElementById("place-order").addEventListener("click", (e) => {
+  e.preventDefault()
+  if (!selectedPayment) {
+    alert("Please select a payment method");
+    return;
+  }
+  generateInvoicePDF();
+});
+
+/* ---------------- PDF + ORDER HISTORY ---------------- */
+function generateInvoicePDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+
+  let y = 20;
+  doc.setFontSize(18);
+  doc.text("Domino's Order Invoice", 20, y);
+  y += 12;
+
+  doc.setFontSize(11);
+  doc.text(`Payment Mode: ${selectedPayment}`, 20, y);
+  y += 8;
+
+  doc.text("Delivery Address:", 20, y);
+  y += 6;
+  doc.text(address.address || "N/A", 20, y);
+  y += 10;
+
+  doc.text("Items:", 20, y);
+y += 6;
+
+let total = 0;
+
+Object.values(cart).forEach(item => {
+  const amount = item.qty * item.price;
+  total += amount;
+
+  doc.text(`${item.name} x${item.qty}  Rs. ${amount}`, 20, y);
+  y += 6;
+});
+
+const taxAmt = Math.round(total * 0.12);
+const coupon = JSON.parse(localStorage.getItem("applied-coupon"));
+const discount = coupon ? coupon.discount : 0;
+
+y += 6;
+doc.text(`Item Total: Rs. ${total}`, 20, y);
+y += 6;
+doc.text(`Tax (12%): Rs. ${taxAmt}`, 20, y);
+
+if (discount > 0) {
+  y += 6;
+  doc.text(`Coupon Discount: -Rs. ${discount}`, 20, y);
+}
+
+const grandTotal = total + taxAmt - discount;
+
+y += 6;
+doc.setFontSize(13);
+doc.text(`Grand Total: Rs. ${grandTotal}`, 20, y);
+
+  
+
+//   console.log(Object.values(cart))
+//   let total = 0;
+//   Object.values(cart).forEach(item => {
+//     const amount = item.qty * item.price;
+//     total += amount;
+//     doc.text(`${item.name} x${item.qty}  Rs. ${amount}`, 20, y);
+//     y += 6;
+//   });
+
+//   const taxAmt = Math.round(total * 0.12);
+// const grandTotal = total + taxAmt;
+
+// y += 6;
+// doc.text(`Item Total: Rs. ${total}`, 20, y);
+// y += 6;
+// doc.text(`Tax (12%): Rs. ${taxAmt}`, 20, y);
+// y += 6;
+
+// doc.setFontSize(13);
+// doc.text(`Grand Total: Rs. ${grandTotal}`, 20, y);
+// y += 10;
+
+// doc.setFontSize(14);
+// doc.text("Thank you for ordering with Domino's", 20, y);
+
+  /* 🔥 SAVE ORDER HISTORY */
+  const history = JSON.parse(localStorage.getItem("order-history")) || [];
+  history.push({
+    orderId: "ORD-" + Date.now(),
+    date: new Date().toLocaleString(),
+    items: Object.values(cart),
+    paymentMode: selectedPayment,
+    itemTotal: total,
+    tax: taxAmt,
+    grandTotal: grandTotal
+  });
+  localStorage.setItem("order-history", JSON.stringify(history));
+
+  /* 📥 SAVE PDF */
+  doc.save("Dominos_Order_Bill.pdf");
+
+  /* 🧹 CLEAR CART */
+  localStorage.removeItem("dominos-cart");
+localStorage.removeItem("applied-coupon");
+
+  alert("Order Placed Successfully!");
+  window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>
